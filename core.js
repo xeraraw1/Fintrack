@@ -1,0 +1,5 @@
+export const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'EUR'}).format(n/100);
+export function cents(s){if(!/^\d+(?:[.,]\d{1,2})?$/.test(String(s)))throw Error('Введите корректную сумму');let [a,b='']=String(s).replace(',','.').split('.');let n=Number(a)*100+Number(b.padEnd(2,'0'));if(!Number.isSafeInteger(n))throw Error('Слишком большая сумма');return n;}
+export function balances(s){let b=Object.fromEntries(s.accounts.map(a=>[a.id,a.opening]));for(let t of s.transactions){b[t.account]+=(t.type==='income'?t.amount:-t.amount);if(t.type==='transfer')b[t.to]+=t.amount;}return b;}
+export function stats(s,month){let income=0,expense=0,categories={};for(let t of s.transactions){if(!t.date.startsWith(month))continue;if(t.type==='income')income+=t.amount;if(t.type==='expense'){expense+=t.amount;categories[t.category]=(categories[t.category]||0)+t.amount;}}return {income,expense,categories};}
+export function category(name){return /lidl|selver|maxima|rimi|coop/i.test(name)?'Продукты':/bolt|uber/i.test(name)?'Транспорт':/myfitness/i.test(name)?'Спорт':/spotify|netflix/i.test(name)?'Подписки':'Прочее';}
